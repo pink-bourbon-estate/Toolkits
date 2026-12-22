@@ -21,14 +21,14 @@ mod vecscore;
 mod tests;
 
 fn main() -> eframe::Result<()> {
-    // if PianoCraft ever crashes, say where in startup.log (in your PianoCraft data folder)
+    // if PianoScore ever crashes, say where in startup.log (in your PianoScore data folder)
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let thread = std::thread::current().name().unwrap_or("?").to_string();
         startlog::log(&format!("CRASH in thread {thread}: {info}"));
         default_hook(info);
     }));
-    // `pianocraft --inspect file.mid` prints what the importer sees (handy for checking files)
+    // `pianoscore --inspect file.mid` prints what the importer sees (handy for checking files)
     let args: Vec<String> = std::env::args().collect();
     if args.len() >= 3 && args[1] == "--inspect" {
         match import::import_file(std::path::Path::new(&args[2])) {
@@ -99,7 +99,7 @@ fn main() -> eframe::Result<()> {
             return Ok(());
         }
         Some("--version") => {
-            println!("PianoCraft {}", updater::version_label());
+            println!("PianoScore {}", updater::version_label());
             return Ok(());
         }
         Some("--install") => {
@@ -113,7 +113,7 @@ fn main() -> eframe::Result<()> {
             let msg = install::uninstall().unwrap_or_else(|e| e);
             println!("{msg}");
             #[cfg(windows)]
-            rfd::MessageDialog::new().set_title("PianoCraft").set_description(&msg).show();
+            rfd::MessageDialog::new().set_title("PianoScore").set_description(&msg).show();
             return Ok(());
         }
         Some("--update") => {
@@ -122,7 +122,7 @@ fn main() -> eframe::Result<()> {
                     Ok(_) => println!("Updated to {}", r.title),
                     Err(e) => println!("Update failed: {e}"),
                 },
-                Ok(None) => println!("PianoCraft {} is up to date.", updater::version_label()),
+                Ok(None) => println!("PianoScore {} is up to date.", updater::version_label()),
                 Err(e) => println!("{e}"),
             }
             return Ok(());
@@ -137,14 +137,14 @@ fn main() -> eframe::Result<()> {
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(std::sync::Arc::new(icon))
-            .with_title("PianoCraft")
+            .with_title("PianoScore")
             .with_inner_size([1380.0, 900.0])
             .with_maximized(true)
             .with_min_inner_size([900.0, 600.0])
             .with_drag_and_drop(true),
         ..Default::default()
     };
-    let r = eframe::run_native("PianoCraft", opts, Box::new(|cc| Ok(Box::new(ui::app::App::new(cc)))));
+    let r = eframe::run_native("PianoScore", opts, Box::new(|cc| Ok(Box::new(ui::app::App::new(cc)))));
     if let Err(e) = &r {
         startlog::log(&format!("window error: {e}"));
     }

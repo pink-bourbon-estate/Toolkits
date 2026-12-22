@@ -1,5 +1,5 @@
 //! Your books: where they are on disk, which page each piece is on, and the page references
-//! the lesson plan points to. The books themselves are never copied into the app – PianoCraft
+//! the lesson plan points to. The books themselves are never copied into the app – PianoScore
 //! opens your own PDFs.
 
 use serde::{Deserialize, Serialize};

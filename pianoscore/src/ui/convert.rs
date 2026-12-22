@@ -75,7 +75,7 @@ pub fn start(jobs: Vec<Job>, audiveris: Option<PathBuf>) -> Converter {
                     let _ = tx.send(ConvMsg::Skipped { pdf: job.pdf.clone(), why });
                 }
                 Err(_) => {
-                    let _ = tx.send(ConvMsg::Skipped { pdf: job.pdf.clone(), why: "PianoCraft couldn't read this PDF".into() });
+                    let _ = tx.send(ConvMsg::Skipped { pdf: job.pdf.clone(), why: "PianoScore couldn't read this PDF".into() });
                 }
             }
         }

@@ -1,5 +1,5 @@
-//! A tiny local log of startup/shutdown steps (%APPDATA%\\PianoCraft\\startup.log), so that if
-//! PianoCraft ever fails to open, the last line shows where it stopped. Only step names and
+//! A tiny local log of startup/shutdown steps (%APPDATA%\\PianoScore\\startup.log), so that if
+//! PianoScore ever fails to open, the last line shows where it stopped. Only step names and
 //! times are written; it never leaves your computer.
 
 use std::io::Write;

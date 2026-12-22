@@ -1,6 +1,6 @@
 # Repertoire credits and licences
 
-The pieces in this folder were typeset by volunteers of the [Mutopia Project](https://www.mutopiaproject.org) and converted to MIDI with LilyPond for PianoCraft. Public-domain pieces may be used freely. Pieces under Creative Commons Attribution-ShareAlike are redistributed under the same licence; the MIDI files here are derivatives of those scores and carry the same licence.
+The pieces in this folder were typeset by volunteers of the [Mutopia Project](https://www.mutopiaproject.org) and converted to MIDI with LilyPond for PianoScore. Public-domain pieces may be used freely. Pieces under Creative Commons Attribution-ShareAlike are redistributed under the same licence; the MIDI files here are derivatives of those scores and carry the same licence.
 
 | File | Piece | Composer | Licence | Typeset by | Source |
 | --- | --- | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ Small desktop tools, mostly built in Rust with egui. Each tool lives in its own 
 
 | Tool | What it does | Download |
 | --- | --- | --- |
-| [PianoCraft](pianocraft/) | Piano practice companion: Russian School course with Nahre Sol's approach, sheet + falling notes, scales in every mode, adaptive difficulty, book viewer with annotations | [Releases](https://github.com/pink-bourbon-estate/toolkits/releases) (`pianocraft-v0.1.N`) |
+| [PianoScore](pianoscore/) | Piano practice companion: Russian School course with Nahre Sol's approach, sheet + falling notes, scales in every mode, adaptive difficulty, book viewer with annotations | [Releases](https://github.com/pink-bourbon-estate/toolkits/releases) (`pianoscore-v0.1.N`) |
 | [ChessCraft](chesscraft/) | Chess opening trainer for the Modern Defence (Black) and the London System (White): a full Stockfish-generated and move-checked line tree, Explore/Learn/Drill modes, and honest spaced repetition | [Releases](https://github.com/pink-bourbon-estate/toolkits/releases) (`chesscraft-v0.1.N`) |
 | [BakeCraft](bakecraft/) | Bake planner: ingredient calculator from averaged school and bakery formulas (sourdough, baguette, focaccia, brioche, croissant, pasta), clock-time timeline with alarms, and a dough-temperature water calculator | [Releases](https://github.com/pink-bourbon-estate/toolkits/releases) (`bakecraft-v0.1.N`) |
 | [Video Editing Toolkit](video-editing-toolkit/) | Compress video, pull out the audio, or save a still every N seconds named by time. One program with a window and a command line, wrapping ffmpeg. Replaces the three Python video scripts | [Releases](https://github.com/pink-bourbon-estate/toolkits/releases) (`video-editing-toolkit-v0.1.N`) |
@@ -26,4 +26,4 @@ Small desktop tools, mostly built in Rust with egui. Each tool lives in its own 
 - Updates are verified against SHA-256 checksums published with each release before they replace the program.
 
 ## Licence
-MIT – see `LICENSE-MIT`. Third-party font subset: see `pianocraft/assets/DEJAVU-LICENSE.txt`.
+MIT – see `LICENSE-MIT`. Third-party font subset: see `pianoscore/assets/DEJAVU-LICENSE.txt`.

@@ -21,7 +21,7 @@ annotations.json
 id_rsa*
 
 # …except the built-in, freely licensed repertoire
-!pianocraft/repertoire/*.mid
+!pianoscore/repertoire/*.mid
 
 # Python bytecode caches
 __pycache__/

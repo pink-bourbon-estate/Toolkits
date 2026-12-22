@@ -266,7 +266,7 @@ impl App {
         }
     }
 
-    /// Find every file PianoCraft knows about inside `root` (by file name) and relink it there.
+    /// Find every file PianoScore knows about inside `root` (by file name) and relink it there.
     /// `only_missing`: leave files that are still where they were. Returns (relinked, not found).
     pub(super) fn relink_all(&mut self, root: &Path, only_missing: bool) -> (usize, usize) {
         let mut by_name: std::collections::HashMap<String, PathBuf> = Default::default();
@@ -945,7 +945,7 @@ impl App {
                 egui::Frame::new().fill(Color32::from_rgb(28, 60, 44)).corner_radius(8.0).inner_margin(8.0).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal_wrapped(|ui| {
-                        ui.label("Install PianoCraft: it gets its own Start menu entry and can update itself with one click.");
+                        ui.label("Install PianoScore: it gets its own Start menu entry and can update itself with one click.");
                         if ui.add_enabled(!self.busy_update, egui::Button::new(RichText::new("Install").strong())).clicked() {
                             do_install = true;
                         }

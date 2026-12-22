@@ -1,19 +1,21 @@
-# PianoCraft
+# PianoScore
 
-A piano practice companion built on the Russian School approach: hear it first, hands separately, slowly, then together, transpose it, and don't move on until it's secure. When a step is too hard, PianoCraft makes the step smaller instead of letting you get stuck.
+A piano practice companion built on the Russian School approach: hear it first, hands separately, slowly, then together, transpose it, and don't move on until it's secure. When a step is too hard, PianoScore makes the step smaller instead of letting you get stuck.
 
 Written in Rust with egui, the same toolkit as EffectCraft and PdfCraft. Like those apps it's local-first: no accounts, no cloud, and your progress stays on your computer.
 
-## Install (Windows)
-1. Download `pianocraft.exe` from the newest **PianoCraft v0.1.x** release on the [Releases page](https://github.com/pink-bourbon-estate/toolkits/releases).
-2. Run it. If SmartScreen warns about an unknown app, click **More info → Run anyway** (it isn't code-signed).
-3. Click **Install** on the green bar (or Settings → *Install PianoCraft*). It copies itself to `%LOCALAPPDATA%\Programs\PianoCraft` (no admin rights), adds **PianoCraft to the Start menu** and to **Settings → Apps** (uninstall from there), then restarts from the installed copy. You can delete the downloaded file.
+PianoScore was called PianoCraft until December 2026. On first start it moves your old `PianoCraft` data folder (progress, notes, library) to `PianoScore`. Copies installed under the old name stay on the old update channel (`pianocraft-v…` releases); install the new one from a `pianoscore-v0.1.N` release.
 
-Command line: `PianoCraft.exe --install [--desktop]`, `--uninstall`, `--update`, `--version`, `--convert <folder or PDFs>` (convert PDFs without opening the window and print what was found).
+## Install (Windows)
+1. Download `pianoscore.exe` from the newest **PianoScore v0.1.x** release on the [Releases page](https://github.com/pink-bourbon-estate/toolkits/releases).
+2. Run it. If SmartScreen warns about an unknown app, click **More info → Run anyway** (it isn't code-signed).
+3. Click **Install** on the green bar (or Settings → *Install PianoScore*). It copies itself to `%LOCALAPPDATA%\Programs\PianoScore` (no admin rights), adds **PianoScore to the Start menu** and to **Settings → Apps** (uninstall from there), then restarts from the installed copy. You can delete the downloaded file.
+
+Command line: `PianoScore.exe --install [--desktop]`, `--uninstall`, `--update`, `--version`, `--convert <folder or PDFs>` (convert PDFs without opening the window and print what was found).
 
 ## Updates
-Every change pushed to `pianocraft/` is built by GitHub Actions and published as release `pianocraft-v0.1.N`, with SHA-256 checksums.
-PianoCraft checks for a newer build when it starts (at most every 6 hours). When there is one, an **⬆ Update to v0.1.N** button appears at the top right. Click it, and PianoCraft downloads the new version, verifies the checksum, replaces itself and restarts. You can also check by hand in Settings, and turn automatic checks off there.
+Every change pushed to `pianoscore/` is built by GitHub Actions and published as release `pianoscore-v0.1.N`, with SHA-256 checksums.
+PianoScore checks for a newer build when it starts (at most every 6 hours). When there is one, an **⬆ Update to v0.1.N** button appears at the top right. Click it, and PianoScore downloads the new version, verifies the checksum, replaces itself and restarts. You can also check by hand in Settings, and turn automatic checks off there.
 The only network requests are anonymous downloads from github.com. No account, no telemetry, nothing about you is sent.
 
 ## What's in it
@@ -23,9 +25,9 @@ One screen. On the left is a list of everything you can practise; on the right i
   - Each chapter lists the book's numbered pieces and a short plan: warm-ups, theory pages from *Elements of Music*, and an ear task.
   - **Practise** walks you through the Russian-School steps: listen and sing, count and clap, right hand, left hand, hands together, learn by heart, up to tempo, transpose. **Too hard** makes the step smaller and **Nailed it** moves you on. **I know this whole chapter** skips what you can already play.
 - **Books & sheet music**: every PDF in your music folders, grouped by folder. Each opens as book › page › the exercises on that page.
-  - Typeset sheet music (PDFs from MuseScore, Sibelius, Dorico or Finale) is read by PianoCraft itself in a second or two: notes, rhythms, beams, triplets, key and time changes, 8va lines, clef changes, and guitar scores (moved down an octave, with bass and tune split between the hands).
+  - Typeset sheet music (PDFs from MuseScore, Sibelius, Dorico or Finale) is read by PianoScore itself in a second or two: notes, rhythms, beams, triplets, key and time changes, 8va lines, clef changes, and guitar scores (moved down an octave, with bass and tune split between the hands).
   - The exercises inside a book are found from their headings (e.g. *EXERCISE NO. 3B*, *5. Left Hand Swells*, *II: Michishirube*).
-  - Scanned books need the free Audiveris program; PianoCraft runs it on a page by itself the first time you open a piece on it.
+  - Scanned books need the free Audiveris program; PianoScore runs it on a page by itself the first time you open a piece on it.
   - Once a page is playable, it stays playable.
   - Annotate any page with pen, highlighter, text and finger numbers. Your PDFs are never changed.
 - **Playing along**: the book page sits beside the sheet music and falling notes.
@@ -43,9 +45,9 @@ One screen. On the left is a list of everything you can practise; on the right i
 - **Your files**: drop MIDI or MusicXML onto the window. **Find music** searches free sources.
 
 ## Making scanned books playable (Audiveris)
-Only needed for scans. Typeset PDFs are read by PianoCraft itself.
+Only needed for scans. Typeset PDFs are read by PianoScore itself.
 1. Install Audiveris, free from https://github.com/Audiveris/audiveris/releases. Use the Windows **.msi** installer under *Assets*, not the source code.
-2. Open any piece in the book. PianoCraft makes its page playable in the background (about a minute) and switches to sound when it's done.
+2. Open any piece in the book. PianoScore makes its page playable in the background (about a minute) and switches to sound when it's done.
 3. Old scans can have recognition mistakes, so compare with the page.
 
 ## Built-in pieces
@@ -62,10 +64,10 @@ Keyboards with a USB port just need a USB cable. Many digital pianos have round 
 Once connected, the keys you press light up green, and **Wait for me** pauses at each note until you play it.
 
 ## Troubleshooting
-If PianoCraft ever doesn't open, look at `%APPDATA%\\PianoCraft\\startup.log`: the last line shows how far it got. It only records step names and times, and never leaves your PC.
+If PianoScore ever doesn't open, look at `%APPDATA%\\PianoScore\\startup.log`: the last line shows how far it got. It only records step names and times, and never leaves your PC.
 
 ## Your data
-Progress and annotations (`progress.json`, `annotations.json`) and your converted and imported music (`library\`: a small index plus one file per piece, read only when you open it) live in `%APPDATA%\PianoCraft\`. If PianoCraft ever crashes, `startup.log` there says where.
+Progress and annotations (`progress.json`, `annotations.json`) and your converted and imported music (`library\`: a small index plus one file per piece, read only when you open it) live in `%APPDATA%\PianoScore\`. If PianoScore ever crashes, `startup.log` there says where.
 
 ## Building from source
 ```

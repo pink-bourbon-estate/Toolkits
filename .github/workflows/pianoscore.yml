@@ -1,8 +1,8 @@
-name: pianocraft
+name: pianoscore
 on:
   push:
     branches: [main]
-    paths: ['pianocraft/**', '.github/workflows/pianocraft.yml', '.gitleaks.toml']
+    paths: ['pianoscore/**', '.github/workflows/pianoscore.yml', '.gitleaks.toml']
   workflow_dispatch:
 
 permissions:
@@ -28,18 +28,18 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            bin: pianocraft.exe
-            asset: pianocraft.exe
+            bin: pianoscore.exe
+            asset: pianoscore.exe
           - os: ubuntu-22.04
-            bin: pianocraft
-            asset: pianocraft-linux-x86_64
+            bin: pianoscore
+            asset: pianoscore-linux-x86_64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: pianocraft
+        working-directory: pianoscore
     env:
       # Baked into the binary so the in-app updater knows which version it is (v0.1.N).
-      PIANOCRAFT_BUILD: ${{ github.run_number }}
+      PIANOSCORE_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -56,7 +56,7 @@ jobs:
           cd ../dist && sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
       - uses: actions/upload-artifact@v4
         with:
-          name: pianocraft-${{ runner.os }}
+          name: pianoscore-${{ runner.os }}
           path: dist/*
 
   release:
@@ -72,16 +72,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "pianocraft-v0.1.${{ github.run_number }}" dist/* \
+          gh release create "pianoscore-v0.1.${{ github.run_number }}" dist/* \
             --repo "${{ github.repository }}" \
-            --title "PianoCraft v0.1.${{ github.run_number }}" \
+            --title "PianoScore v0.1.${{ github.run_number }}" \
             --notes "${NOTES:-Manual build}"
-      - name: Keep the 10 newest PianoCraft releases
+      - name: Keep the 10 newest PianoScore releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --repo "${{ github.repository }}" --limit 200 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("pianocraft-v"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+            --jq '[.[] | select(.tagName | startswith("pianoscore-v"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
           while read -r tag; do
             gh release delete "$tag" --repo "${{ github.repository }}" --yes --cleanup-tag
           done

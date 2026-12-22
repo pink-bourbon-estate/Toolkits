@@ -1,13 +1,13 @@
 //! Self-update from GitHub Releases (same approach as Viewer).
 //!
-//! Every push to `main` that touches PianoCraft is built on GitHub Actions and published as a
-//! release tagged `pianocraft-v0.1.<N>` with the Windows and Linux programs and their SHA-256
+//! Every push to `main` that touches PianoScore is built on GitHub Actions and published as a
+//! release tagged `pianoscore-v0.1.<N>` with the Windows and Linux programs and their SHA-256
 //! checksums. Toolkits holds several programs, so we look through the recent releases for the
 //! newest one with our tag prefix, download the program for this platform, check its SHA-256,
 //! swap it in place of the running program and restart.
 //!
 //! Swapping a running program: on Windows a running .exe cannot be overwritten but it can be
-//! renamed, so the old one becomes `PianoCraft.old.exe` (deleted on the next start). On Linux the
+//! renamed, so the old one becomes `PianoScore.old.exe` (deleted on the next start). On Linux the
 //! new file is renamed over the old path; the running process keeps its open copy.
 //!
 //! Nothing about you is sent: the only requests are anonymous downloads from github.com.
@@ -18,11 +18,11 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub const REPO: &str = "pink-bourbon-estate/toolkits";
-const TAG_PREFIX: &str = "pianocraft-v";
+const TAG_PREFIX: &str = "pianoscore-v";
 
 /// The CI build number baked in at compile time (0 for local builds).
 pub fn current_build() -> u32 {
-    option_env!("PIANOCRAFT_BUILD").and_then(|s| s.parse().ok()).unwrap_or(0)
+    option_env!("PIANOSCORE_BUILD").and_then(|s| s.parse().ok()).unwrap_or(0)
 }
 
 fn minor_version() -> String {
@@ -40,9 +40,9 @@ pub fn version_label() -> String {
 
 fn asset_name() -> Option<&'static str> {
     if cfg!(all(windows, target_arch = "x86_64")) {
-        Some("pianocraft.exe")
+        Some("pianoscore.exe")
     } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
-        Some("pianocraft-linux-x86_64")
+        Some("pianoscore-linux-x86_64")
     } else {
         None
     }
@@ -84,7 +84,7 @@ fn agent() -> ureq::Agent {
         .tls_config(tls)
         .proxy(ureq::Proxy::try_from_env())
         .timeout_global(Some(std::time::Duration::from_secs(120)))
-        .user_agent(concat!("pianocraft-updater/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("pianoscore-updater/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 }
@@ -96,7 +96,7 @@ fn get_bytes(url: &str, limit: u64) -> Result<Vec<u8>, String> {
     Ok(buf)
 }
 
-/// Build number from a tag like `pianocraft-v0.1.17`.
+/// Build number from a tag like `pianoscore-v0.1.17`.
 fn build_of(tag: &str) -> Option<u32> {
     tag.strip_prefix(TAG_PREFIX)?.rsplit('.').next()?.parse().ok()
 }
@@ -105,7 +105,7 @@ fn newest(releases: Vec<GhRelease>) -> Option<GhRelease> {
     releases.into_iter().filter(|r| !r.draft && build_of(&r.tag_name).is_some()).max_by_key(|r| build_of(&r.tag_name).unwrap_or(0))
 }
 
-/// Ask GitHub for the newest PianoCraft release. `Ok(None)` = already up to date.
+/// Ask GitHub for the newest PianoScore release. `Ok(None)` = already up to date.
 pub fn check() -> Result<Option<Release>, String> {
     let Some(asset) = asset_name() else {
         return Err("Automatic updates are only built for Windows and Linux (x86-64).".into());
@@ -115,7 +115,7 @@ pub fn check() -> Result<Option<Release>, String> {
     let text = resp.body_mut().read_to_string().map_err(|e| e.to_string())?;
     let list: Vec<GhRelease> = serde_json::from_str(&text).map_err(|e| format!("Unexpected reply from GitHub: {e}"))?;
     let Some(rel) = newest(list) else {
-        return Err("No PianoCraft releases have been published yet.".into());
+        return Err("No PianoScore releases have been published yet.".into());
     };
     let build = build_of(&rel.tag_name).unwrap_or(0);
     let Some(bin) = rel.assets.iter().find(|a| a.name == asset) else {
@@ -136,7 +136,7 @@ pub fn check() -> Result<Option<Release>, String> {
 }
 
 pub fn sibling(exe: &Path, suffix: &str) -> PathBuf {
-    let stem = exe.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "pianocraft".into());
+    let stem = exe.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "pianoscore".into());
     let ext = exe.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
     exe.with_file_name(format!("{stem}{suffix}{ext}"))
 }
@@ -158,7 +158,7 @@ pub fn install(rel: &Release) -> Result<PathBuf, String> {
         return Err("The download failed its checksum; nothing was changed.".into());
     }
     let new_path = sibling(&exe, ".new");
-    std::fs::write(&new_path, &data).map_err(|e| format!("Cannot write next to {} ({e}). Use 'Install PianoCraft' so it lives in a folder it can update.", exe.display()))?;
+    std::fs::write(&new_path, &data).map_err(|e| format!("Cannot write next to {} ({e}). Use 'Install PianoScore' so it lives in a folder it can update.", exe.display()))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -196,7 +196,7 @@ pub fn cleanup() {
 }
 
 pub fn relaunch(exe: &Path) -> Result<(), String> {
-    std::process::Command::new(exe).spawn().map(|_| ()).map_err(|e| format!("Updated, but could not restart: {e}. Please start PianoCraft again."))
+    std::process::Command::new(exe).spawn().map(|_| ()).map_err(|e| format!("Updated, but could not restart: {e}. Please start PianoScore again."))
 }
 
 #[cfg(test)]
@@ -205,19 +205,19 @@ mod tests {
 
     #[test]
     fn tags_and_names() {
-        assert_eq!(build_of("pianocraft-v0.1.17"), Some(17));
+        assert_eq!(build_of("pianoscore-v0.1.17"), Some(17));
         assert_eq!(build_of("viewer-build-3"), None);
         assert_eq!(build_of("build-12"), None);
-        assert_eq!(sibling(Path::new("C:/x/PianoCraft.exe"), ".old"), PathBuf::from("C:/x/PianoCraft.old.exe"));
+        assert_eq!(sibling(Path::new("C:/x/PianoScore.exe"), ".old"), PathBuf::from("C:/x/PianoScore.old.exe"));
     }
 
     #[test]
     fn picks_newest_of_ours() {
         let j = r#"[{"tag_name":"otherapp-v1.0.99","html_url":"x","assets":[]},
-                    {"tag_name":"pianocraft-v0.1.3","html_url":"x","assets":[]},
-                    {"tag_name":"pianocraft-v0.1.12","html_url":"x","assets":[]},
-                    {"tag_name":"pianocraft-v0.1.20","html_url":"x","draft":true,"assets":[]}]"#;
+                    {"tag_name":"pianoscore-v0.1.3","html_url":"x","assets":[]},
+                    {"tag_name":"pianoscore-v0.1.12","html_url":"x","assets":[]},
+                    {"tag_name":"pianoscore-v0.1.20","html_url":"x","draft":true,"assets":[]}]"#;
         let list: Vec<GhRelease> = serde_json::from_str(j).unwrap_or_default();
-        assert_eq!(newest(list).map(|r| r.tag_name), Some("pianocraft-v0.1.12".to_string()));
+        assert_eq!(newest(list).map(|r| r.tag_name), Some("pianoscore-v0.1.12".to_string()));
     }
 }

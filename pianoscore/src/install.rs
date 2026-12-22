@@ -1,25 +1,25 @@
-//! "Install PianoCraft": puts the program in a per-user folder it can update itself in, adds a
+//! "Install PianoScore": puts the program in a per-user folder it can update itself in, adds a
 //! Start-menu entry (and optional desktop shortcut), and registers it in Settings → Apps so it
 //! can be uninstalled normally. No admin rights needed; nothing outside your user profile is touched.
 //!
-//! Windows: %LOCALAPPDATA%\Programs\PianoCraft\PianoCraft.exe
-//!          Start menu: %APPDATA%\Microsoft\Windows\Start Menu\Programs\PianoCraft.lnk
-//!          Apps list:  HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoCraft
-//! Linux:   ~/.local/bin/pianocraft + ~/.local/share/applications/pianocraft.desktop
+//! Windows: %LOCALAPPDATA%\Programs\PianoScore\PianoScore.exe
+//!          Start menu: %APPDATA%\Microsoft\Windows\Start Menu\Programs\PianoScore.lnk
+//!          Apps list:  HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoScore
+//! Linux:   ~/.local/bin/pianoscore + ~/.local/share/applications/pianoscore.desktop
 //! Your progress and notes live separately (in your app-data folder) and are never removed.
 
 use std::path::{Path, PathBuf};
 
 pub fn install_dir() -> Option<PathBuf> {
     if cfg!(windows) {
-        dirs::data_local_dir().map(|d| d.join("Programs").join("PianoCraft"))
+        dirs::data_local_dir().map(|d| d.join("Programs").join("PianoScore"))
     } else {
         dirs::home_dir().map(|h| h.join(".local").join("bin"))
     }
 }
 
 pub fn installed_exe() -> Option<PathBuf> {
-    install_dir().map(|d| d.join(if cfg!(windows) { "PianoCraft.exe" } else { "pianocraft" }))
+    install_dir().map(|d| d.join(if cfg!(windows) { "PianoScore.exe" } else { "pianoscore" }))
 }
 
 /// True when the running program is the installed copy.
@@ -32,7 +32,7 @@ pub fn is_installed() -> bool {
 
 #[cfg(windows)]
 fn start_menu_link() -> Option<PathBuf> {
-    dirs::data_dir().map(|d| d.join("Microsoft").join("Windows").join("Start Menu").join("Programs").join("PianoCraft.lnk"))
+    dirs::data_dir().map(|d| d.join("Microsoft").join("Windows").join("Start Menu").join("Programs").join("PianoScore.lnk"))
 }
 
 #[cfg(windows)]
@@ -46,7 +46,7 @@ fn quiet(cmd: &mut std::process::Command) -> &mut std::process::Command {
 fn make_shortcut(link: &Path, target: &Path) -> Result<(), String> {
     let q = |p: &Path| p.display().to_string().replace('\'', "''");
     let script = format!(
-        "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';$s.IconLocation='{},0';$s.Description='PianoCraft';$s.Save()",
+        "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';$s.IconLocation='{},0';$s.Description='PianoScore';$s.Save()",
         q(link),
         q(target),
         q(target.parent().unwrap_or(Path::new("."))),
@@ -82,10 +82,10 @@ pub fn ensure_start_menu(exe: &Path) -> Result<(), String> {
         let apps = dirs::data_dir().ok_or("No applications folder")?.join("applications");
         std::fs::create_dir_all(&apps).map_err(|e| e.to_string())?;
         let desktop = format!(
-            "[Desktop Entry]\nType=Application\nName=PianoCraft\nComment=Piano practice companion\nExec=\"{}\"\nTerminal=false\nCategories=Audio;Music;Education;\n",
+            "[Desktop Entry]\nType=Application\nName=PianoScore\nComment=Piano practice companion\nExec=\"{}\"\nTerminal=false\nCategories=Audio;Music;Education;\n",
             exe.display()
         );
-        std::fs::write(apps.join("pianocraft.desktop"), desktop).map_err(|e| e.to_string())
+        std::fs::write(apps.join("pianoscore.desktop"), desktop).map_err(|e| e.to_string())
     }
 }
 
@@ -96,7 +96,7 @@ pub fn has_start_menu_entry() -> bool {
     }
     #[cfg(not(windows))]
     {
-        dirs::data_dir().is_some_and(|d| d.join("applications").join("pianocraft.desktop").exists())
+        dirs::data_dir().is_some_and(|d| d.join("applications").join("pianoscore.desktop").exists())
     }
 }
 
@@ -114,7 +114,7 @@ pub fn install(desktop_shortcut: bool) -> Result<PathBuf, String> {
             let _ = std::fs::remove_file(&old);
             let _ = std::fs::rename(&target, &old);
         }
-        std::fs::copy(&me, &target).map_err(|e| format!("Can't copy PianoCraft to {}: {e}", target.display()))?;
+        std::fs::copy(&me, &target).map_err(|e| format!("Can't copy PianoScore to {}: {e}", target.display()))?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -126,12 +126,12 @@ pub fn install(desktop_shortcut: bool) -> Result<PathBuf, String> {
     {
         if desktop_shortcut {
             if let Some(desk) = dirs::desktop_dir() {
-                let _ = make_shortcut(&desk.join("PianoCraft.lnk"), &target);
+                let _ = make_shortcut(&desk.join("PianoScore.lnk"), &target);
             }
         }
-        let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoCraft";
+        let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoScore";
         let t = target.display().to_string();
-        reg_add(key, "DisplayName", "REG_SZ", "PianoCraft");
+        reg_add(key, "DisplayName", "REG_SZ", "PianoScore");
         reg_add(key, "DisplayVersion", "REG_SZ", &crate::updater::version_label());
         reg_add(key, "Publisher", "REG_SZ", "pink-bourbon-estate");
         reg_add(key, "DisplayIcon", "REG_SZ", &t);
@@ -150,7 +150,7 @@ pub fn install(desktop_shortcut: bool) -> Result<PathBuf, String> {
 pub fn refresh_registration() {
     #[cfg(windows)]
     if is_installed() {
-        reg_add(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoCraft", "DisplayVersion", "REG_SZ", &crate::updater::version_label());
+        reg_add(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoScore", "DisplayVersion", "REG_SZ", &crate::updater::version_label());
         if !has_start_menu_entry() {
             if let Some(exe) = installed_exe() {
                 let _ = ensure_start_menu(&exe);
@@ -167,24 +167,24 @@ pub fn uninstall() -> Result<String, String> {
             let _ = std::fs::remove_file(l);
         }
         if let Some(desk) = dirs::desktop_dir() {
-            let _ = std::fs::remove_file(desk.join("PianoCraft.lnk"));
+            let _ = std::fs::remove_file(desk.join("PianoScore.lnk"));
         }
-        let _ = quiet(std::process::Command::new("reg").args(["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoCraft", "/f"])).output();
+        let _ = quiet(std::process::Command::new("reg").args(["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PianoScore", "/f"])).output();
         if let Some(dir) = install_dir() {
             // the running .exe can't delete itself: ask cmd to remove the folder a moment after we exit
             let d = dir.display().to_string();
             let _ = quiet(std::process::Command::new("cmd").args(["/C", &format!("ping 127.0.0.1 -n 3 > nul & rmdir /s /q \"{d}\"")])).spawn();
         }
-        Ok("PianoCraft was uninstalled. Your progress and notes are still in %APPDATA%\\PianoCraft if you reinstall.".into())
+        Ok("PianoScore was uninstalled. Your progress and notes are still in %APPDATA%\\PianoScore if you reinstall.".into())
     }
     #[cfg(not(windows))]
     {
         if let Some(d) = dirs::data_dir() {
-            let _ = std::fs::remove_file(d.join("applications").join("pianocraft.desktop"));
+            let _ = std::fs::remove_file(d.join("applications").join("pianoscore.desktop"));
         }
         if let Some(exe) = installed_exe() {
             let _ = std::fs::remove_file(exe);
         }
-        Ok("PianoCraft was uninstalled. Your progress and notes are kept.".into())
+        Ok("PianoScore was uninstalled. Your progress and notes are kept.".into())
     }
 }

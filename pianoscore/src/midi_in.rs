@@ -20,7 +20,7 @@ impl Default for MidiIn {
 
 impl MidiIn {
     pub fn list_ports() -> Vec<String> {
-        let Ok(mi) = midir::MidiInput::new("PianoCraft scan") else { return vec![] };
+        let Ok(mi) = midir::MidiInput::new("PianoScore scan") else { return vec![] };
         mi.ports().iter().filter_map(|p| mi.port_name(p).ok()).collect()
     }
 
@@ -38,7 +38,7 @@ impl MidiIn {
 
     pub fn connect(&mut self, name: &str, tx: Sender<Cmd>) {
         self.disconnect();
-        let mi = match midir::MidiInput::new("PianoCraft") {
+        let mi = match midir::MidiInput::new("PianoScore") {
             Ok(m) => m,
             Err(e) => {
                 self.last_error = Some(e.to_string());
@@ -53,7 +53,7 @@ impl MidiIn {
         let tx = Mutex::new(tx);
         match mi.connect(
             &port,
-            "pianocraft-in",
+            "pianoscore-in",
             move |_t, msg, _| {
                 if msg.len() < 3 {
                     return;

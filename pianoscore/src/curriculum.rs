@@ -186,7 +186,15 @@ fn light(p: &Piece) -> Piece {
 }
 
 pub fn data_dir() -> PathBuf {
-    let d = dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("PianoCraft");
+    let base = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
+    let d = base.join("PianoScore");
+    if !d.exists() {
+        // The program used to be called PianoCraft: carry progress, notes and the library over once.
+        let old = base.join("PianoCraft");
+        if old.is_dir() {
+            let _ = std::fs::rename(&old, &d);
+        }
+    }
     let _ = std::fs::create_dir_all(&d);
     d
 }

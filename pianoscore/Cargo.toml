@@ -1,5 +1,5 @@
 [package]
-name = "pianocraft"
+name = "pianoscore"
 version = "0.1.0"
 edition = "2021"
 description = "A Russian-school piano practice companion: falling notes + sheet, adaptive difficulty, transposition, looping."

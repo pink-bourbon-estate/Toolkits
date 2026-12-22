@@ -257,31 +257,31 @@ impl App {
 
     /// Environment hooks used for automated screenshots/tests.
     fn dev_hooks(&mut self) {
-        if let Ok(id) = std::env::var("PIANOCRAFT_OPEN") {
+        if let Ok(id) = std::env::var("PIANOSCORE_OPEN") {
             if let Some(p) = self.find_piece(&id) {
                 self.open_piece(p, false, None);
-                if let Ok(b) = std::env::var("PIANOCRAFT_SEEK").map(|s| s.parse::<f64>().unwrap_or(0.0)) {
+                if let Ok(b) = std::env::var("PIANOSCORE_SEEK").map(|s| s.parse::<f64>().unwrap_or(0.0)) {
                     self.audio.send(Cmd::Seek(b));
                 }
             }
         }
-        if let Ok(n) = std::env::var("PIANOCRAFT_BOOKPIECE").map(|s| s.parse::<u32>().unwrap_or(46)) {
+        if let Ok(n) = std::env::var("PIANOSCORE_BOOKPIECE").map(|s| s.parse::<u32>().unwrap_or(46)) {
             self.open_item(Item::BookPiece(n));
         }
-        if let Ok(v) = std::env::var("PIANOCRAFT_PDF") {
+        if let Ok(v) = std::env::var("PIANOSCORE_PDF") {
             // path|page
             let (p, pg) = v.rsplit_once('|').unwrap_or((&v, "1"));
             self.open_item(Item::Page { pdf: PathBuf::from(p), page: pg.parse().unwrap_or(1) });
         }
-        if let Ok(v) = std::env::var("PIANOCRAFT_SECTION") {
+        if let Ok(v) = std::env::var("PIANOSCORE_SECTION") {
             let (p, i) = v.rsplit_once('|').unwrap_or((&v, "0"));
             self.open_item(Item::Section { pdf: PathBuf::from(p), idx: i.parse().unwrap_or(0) });
         }
-        if std::env::var("PIANOCRAFT_TECH").is_ok() {
+        if std::env::var("PIANOSCORE_TECH").is_ok() {
             let spec = TechSpec { ex: Exercise::Scale, scale: ScaleType::Dorian, tonic: 2, octaves: 2, pattern: Pattern::Circling, motion: Motion::Parallel, rhythm: Rhythm::Eighths, cycle: Cycle::WholeTones, ..TechSpec::default() };
             self.open_item(Item::Tech(spec));
         }
-        if let Ok(l) = std::env::var("PIANOCRAFT_LEVEL").map(|s| s.parse::<usize>().unwrap_or(7)) {
+        if let Ok(l) = std::env::var("PIANOSCORE_LEVEL").map(|s| s.parse::<usize>().unwrap_or(7)) {
             if let Some(c) = self.cur.as_mut() {
                 let (_, r, lh) = crate::transform::LEVELS[(l.max(1) - 1).min(6)];
                 c.arr.rh = r;
@@ -289,10 +289,10 @@ impl App {
             }
             self.reload();
         }
-        if std::env::var("PIANOCRAFT_PLAY").is_ok() {
+        if std::env::var("PIANOSCORE_PLAY").is_ok() {
             self.audio.send(Cmd::Play);
         }
-        if let Ok(t) = std::env::var("PIANOCRAFT_TAB") {
+        if let Ok(t) = std::env::var("PIANOSCORE_TAB") {
             match t.as_str() {
                 "settings" => self.tab = Tab::Settings,
                 "reading" => self.open_item(Item::Reading(0)),
@@ -300,7 +300,7 @@ impl App {
                 _ => {}
             }
         }
-        if let Ok(u) = std::env::var("PIANOCRAFT_UNIT").map(|s| s.parse::<usize>().unwrap_or(0)) {
+        if let Ok(u) = std::env::var("PIANOSCORE_UNIT").map(|s| s.parse::<usize>().unwrap_or(0)) {
             self.open_item(Item::Unit(u));
         }
     }
@@ -346,7 +346,7 @@ impl App {
                         self.msg = format!("{} is available – click Update at the top.", rel.title);
                         self.update = Some(rel);
                     }
-                    Ok(None) if manual => self.msg = format!("PianoCraft is up to date ({}).", crate::updater::version_label()),
+                    Ok(None) if manual => self.msg = format!("PianoScore is up to date ({}).", crate::updater::version_label()),
                     Err(e) if manual => self.msg = e,
                     _ => {}
                 }
@@ -363,7 +363,7 @@ impl App {
                         if crate::updater::relaunch(&exe).is_ok() {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                         } else {
-                            self.msg = "Done – please start PianoCraft again from the Start menu.".into();
+                            self.msg = "Done – please start PianoScore again from the Start menu.".into();
                         }
                     }
                     Err(e) => self.msg = e,
@@ -673,7 +673,7 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let now = Instant::now();
         let dt = now.duration_since(self.last_frame).as_secs_f32();
-        if std::env::var("PIANOCRAFT_FRAMETIME").is_ok() {
+        if std::env::var("PIANOSCORE_FRAMETIME").is_ok() {
             eprintln!("frame gap {:.1} ms", dt * 1000.0);
         }
         self.last_frame = now;
@@ -703,14 +703,14 @@ impl eframe::App for App {
         egui::TopBottomPanel::top("top").show(ctx, |ui| {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new("🎹 PianoCraft").size(20.0).strong());
+                ui.label(RichText::new("🎹 PianoScore").size(20.0).strong());
                 ui.add_space(10.0);
                 ui.selectable_value(&mut self.tab, Tab::Main, RichText::new("🎵 Practise").size(15.0));
                 ui.selectable_value(&mut self.tab, Tab::Settings, RichText::new("⚙ Settings").size(15.0));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if let Some(rel) = self.update.clone() {
-                        let label = if self.busy_update { "Updating…".to_string() } else { format!("⬆ Update to {}", rel.title.trim_start_matches("PianoCraft ")) };
-                        if ui.add_enabled(!self.busy_update, egui::Button::new(RichText::new(label).strong()).fill(Color32::from_rgb(40, 110, 60))).on_hover_text("Downloads the new version, checks it, and restarts PianoCraft").clicked() {
+                        let label = if self.busy_update { "Updating…".to_string() } else { format!("⬆ Update to {}", rel.title.trim_start_matches("PianoScore ")) };
+                        if ui.add_enabled(!self.busy_update, egui::Button::new(RichText::new(label).strong()).fill(Color32::from_rgb(40, 110, 60))).on_hover_text("Downloads the new version, checks it, and restarts PianoScore").clicked() {
                             self.start_update();
                         }
                     }
@@ -773,7 +773,7 @@ impl eframe::App for App {
         self.bookview.notes.save();
         crate::startlog::log("closed cleanly");
         // Leave immediately: shutting down audio/MIDI drivers can hang on some PCs, which would
-        // keep an invisible PianoCraft running and stop the next launch.
+        // keep an invisible PianoScore running and stop the next launch.
         std::process::exit(0);
     }
 }
@@ -1198,7 +1198,7 @@ impl App {
 
     fn ui_find(&mut self, ui: &mut egui::Ui) {
         ui.heading("Find music");
-        ui.label("Search free, legal sources. Download a MIDI (.mid) or MusicXML (.mxl / .musicxml) file and drag it onto this window. PianoCraft rates it, splits the hands and builds easier versions. Got a PDF instead? Library → 'Make all PDFs playable' reads typeset sheet music straight from the PDF.");
+        ui.label("Search free, legal sources. Download a MIDI (.mid) or MusicXML (.mxl / .musicxml) file and drag it onto this window. PianoScore rates it, splits the hands and builds easier versions. Got a PDF instead? Library → 'Make all PDFs playable' reads typeset sheet music straight from the PDF.");
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             ui.label("Song or composer:");
@@ -1240,7 +1240,7 @@ impl App {
             ui.heading("Version, updates and install");
             card(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("PianoCraft {}", crate::updater::version_label())).strong());
+                    ui.label(RichText::new(format!("PianoScore {}", crate::updater::version_label())).strong());
                     let label = if self.update_rx.is_some() { "Checking…" } else { "Check for updates" };
                     if ui.add_enabled(self.update_rx.is_none() && !self.busy_update, egui::Button::new(label)).clicked() {
                         action = Some("check");
@@ -1249,7 +1249,7 @@ impl App {
                         self.progress.save();
                     }
                 });
-                ui.label(RichText::new("Updates come from github.com/pink-bourbon-estate/toolkits. Each download is checked against its SHA-256 checksum before it replaces PianoCraft. Nothing about you is sent.").small().weak());
+                ui.label(RichText::new("Updates come from github.com/pink-bourbon-estate/toolkits. Each download is checked against its SHA-256 checksum before it replaces PianoScore. Nothing about you is sent.").small().weak());
                 ui.add_space(4.0);
                 if crate::install::is_installed() {
                     ui.label(RichText::new("✔ Installed – in your Start menu and in Settings → Apps.").color(green()));
@@ -1264,7 +1264,7 @@ impl App {
                 } else {
                     ui.label("Running from a downloaded copy. Install it so it has a Start menu entry and can update itself:");
                     ui.horizontal(|ui| {
-                        if ui.add_enabled(!self.busy_update, egui::Button::new("Install PianoCraft")).clicked() {
+                        if ui.add_enabled(!self.busy_update, egui::Button::new("Install PianoScore")).clicked() {
                             action = Some("install");
                         }
                         if ui.add_enabled(!self.busy_update, egui::Button::new("Install + desktop shortcut")).clicked() {
@@ -1313,7 +1313,7 @@ impl App {
             ui.label("The books the course uses, and where they are. They're checked when you open them; if one has moved, you'll be asked to relink it.");
             card(ui, |ui| {
                 ui.label(RichText::new("Moved your music (say, to another drive)?").strong());
-                ui.label(RichText::new("Pick the folder it's in now. PianoCraft finds every book and PDF it knows by file name – sub-folders included – and updates all the links, including the pages you've made playable and your notes.").small());
+                ui.label(RichText::new("Pick the folder it's in now. PianoScore finds every book and PDF it knows by file name – sub-folders included – and updates all the links, including the pages you've made playable and your notes.").small());
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut self.relink_folder).desired_width(460.0).hint_text(r"D:\Music"));
                     #[cfg(windows)]
@@ -1397,7 +1397,7 @@ impl App {
                                         relink_one = Some((path.clone(), p.display().to_string()));
                                     }
                                 }
-                                if ui.small_button("🗑").on_hover_text("Remove it from PianoCraft (the file itself is not touched)").clicked() {
+                                if ui.small_button("🗑").on_hover_text("Remove it from PianoScore (the file itself is not touched)").clicked() {
                                     remove_piece = Some(id.clone());
                                 }
                             });
@@ -1412,7 +1412,7 @@ impl App {
             card(ui, |ui| {
                 ui.label("Audiveris is a free program that reads printed music and turns it into notes. Install it once; then any book page can be heard, slowed down, looped and shown as falling notes.");
                 ui.label("1. Download the Windows installer (.msi) from the Audiveris releases page and install it.");
-                ui.label("2. Come back here – PianoCraft finds it automatically (or paste the path to Audiveris.exe below).");
+                ui.label("2. Come back here – PianoScore finds it automatically (or paste the path to Audiveris.exe below).");
                 ui.label("3. On any book page press 'Make this page playable' (about a minute per page) or '📚 Whole book' (runs in the background). Old scans can have mistakes – compare with the page. Typeset PDFs (MuseScore, Sibelius, Dorico…) don't need Audiveris at all.");
                 ui.horizontal(|ui| {
                     if ui.button("Open the Audiveris download page ↗").clicked() {
